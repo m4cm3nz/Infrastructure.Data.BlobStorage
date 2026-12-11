@@ -72,6 +72,9 @@ Known defects are tracked in the issues
 |---|---|---|
 | 10.x | net10.0 | Supported (not published on nuget.org yet) |
 | 8.x | net8.0 | Not supported (.NET 8 support ended on 2026-11-10) |
+| 6.x | net6.0 | Not supported |
+| 2.x | net5.0 | Not supported |
+| 1.x | netcoreapp3.1 | Not supported |
 
 The major version follows the .NET version (8.x → net8.0, 10.x → net10.0). Minor and patch versions follow
 Semantic Versioning: they never break the public API. Breaking changes only ship in a major version, are listed
@@ -86,7 +89,7 @@ dotnet test
 ```
 
 The tests need no external service today. Integration tests against the [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite)
-emulator are planned in [#22](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/pull/22).
+emulator are planned in [#22](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/issues/22).
 
 ## Contributing
 
