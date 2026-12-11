@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format is b
 ## [Unreleased]
 
 ### Added
+- CI check of the public API against the published 8.0.0 package (`eng/check-api-compat.sh`, Microsoft ApiCompat tool pinned in `.config/dotnet-tools.json`, package verified by SHA-512). The `build-and-test` job fails on any break. Temporary: remove it after 10.0.0 is published and set `PackageValidationBaselineVersion` to 10.0.0.
 - Integration test project `Infrastructure.Data.BlobStorage.IntegrationTests` against Azurite (upload, download, `DownloadContent`, exists, missing blob, automatic container creation). The tests skip with a clear reason when Azurite does not answer on `127.0.0.1:10000`, and fail instead when `AZURITE_REQUIRED=true`. Tests for the bugs in #4 and #8 are skipped with the issue number.
 - CI starts Azurite (`mcr.microsoft.com/azure-storage/azurite:3.38.0`, pinned by digest) as a service container, so the integration tests run on every push and pull request.
 - CI workflow (`.github/workflows/ci.yml`): build and tests on every push and pull request to `master`, plus a CI status badge in the README.

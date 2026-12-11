@@ -62,6 +62,10 @@ Breaking changes ship only in a major version. Mark a member `[Obsolete]` for at
 remove it. Add a "Breaking changes" entry to the CHANGELOG and migration notes. The package validation in
 `dotnet pack` fails when the public API breaks.
 
+Until 10.0.0 is published, CI also compares the public API with the published 8.0.0 package. Run the same check
+locally with `eng/check-api-compat.sh` (needs the .NET 10 SDK and network access). Remove this check after 10.0.0 is
+published.
+
 ## Branch and release model
 
 - `master` is the stable branch. Open a PR for every change. Do not commit to `master`.

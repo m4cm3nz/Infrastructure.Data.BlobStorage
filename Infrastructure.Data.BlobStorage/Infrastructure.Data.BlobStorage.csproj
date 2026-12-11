@@ -21,7 +21,8 @@
 		     0 warnings. Missing docs are tracked for later; remove this when all public members are documented. -->
 		<NoWarn>$(NoWarn);CS1591</NoWarn>
 		<!-- Breaking-change guard. No PackageValidationBaselineVersion yet: 10.0.0 was never published, and 8.0.0
-		     (net8.0) would flag the intended TFM change. Add the baseline after the first 10.x is published. -->
+		     (net8.0) would flag the intended TFM change. Add the baseline after the first 10.x is published.
+		     Until then, eng/check-api-compat.sh compares the API with 8.0.0 (CI and local). Remove it after 10.0.0. -->
 		<EnablePackageValidation>true</EnablePackageValidation>
 		<Version>10.0.0</Version>
 		<AssemblyVersion>10.0.0.0</AssemblyVersion>
