@@ -6,11 +6,17 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [10.0.0] - 2026-12-11
+
+The first `net10.0` version on nuget.org (the latest there is 8.0.0). It does not break 8.0.0 clients: only the target
+framework changes, and CI checks the public API against the published 8.0.0 package. No code change is needed to
+upgrade. Optional: set `Settings.ThrowOnDownloadError` (see Added) and review the log changes (see Changed).
+
 ### Added
-- `BlobStorageRepository.ExistsAsync(string, CancellationToken)`: truly asynchronous check that uses `BlobClient.ExistsAsync`. It implements the `IBlobStorage.ExistsAsync` default interface method of Infrastructure.Data.Abstractions 10.1.0. The other `CancellationToken` overloads are planned in #9 (#5).
-- `Settings.ThrowOnDownloadError` (default `false`): opt-in setting for `Download` and `DownloadContent`. When `true`, they return `null` only when the blob or its container does not exist, and log `DownloadFailed` once and rethrow the original exception for every other failure. The default is unchanged (log and return `null`); v11.0.0 plans to change it (#30). The integration test for this now runs (#8).
-- CI check of the public API against the published 8.0.0 package (`eng/check-api-compat.sh`, Microsoft ApiCompat tool pinned in `.config/dotnet-tools.json`, package verified by SHA-512). The `build-and-test` job fails on any break. Temporary: remove it after 10.0.0 is published and set `PackageValidationBaselineVersion` to 10.0.0.
-- Integration test project `Infrastructure.Data.BlobStorage.IntegrationTests` against Azurite (upload, download, `DownloadContent`, exists, missing blob, automatic container creation). The tests skip with a clear reason when Azurite does not answer on `127.0.0.1:10000`, and fail instead when `AZURITE_REQUIRED=true`. Tests for the bugs in #4 and #8 are skipped with the issue number.
+- `BlobStorageRepository.ExistsAsync(string, CancellationToken)`: truly asynchronous check that uses `BlobClient.ExistsAsync`. It implements the `IBlobStorage.ExistsAsync` default interface method of Infrastructure.Data.Abstractions 10.1.0. The other `CancellationToken` overloads are planned in v10.1.0 (#9) (#5).
+- `Settings.ThrowOnDownloadError` (default `false`): opt-in setting for `Download` and `DownloadContent`. When `true`, they return `null` only when the blob or its container does not exist, and log `DownloadFailed` once and rethrow the original exception for every other failure. The default is unchanged (log and return `null`); v11.0.0 plans to change it (#30) (#8).
+- CI check of the public API against the published 8.0.0 package (`eng/check-api-compat.sh`, Microsoft ApiCompat tool pinned in `.config/dotnet-tools.json`, package verified by SHA-512). The `build-and-test` job fails on any break. Temporary: remove it after 10.0.0 is published and set `PackageValidationBaselineVersion` to 10.0.0 (follow-up).
+- Integration test project `Infrastructure.Data.BlobStorage.IntegrationTests` against Azurite (upload, download, `DownloadContent`, exists, missing blob, automatic container creation, and the regression tests for #4, #6 and #8). The tests skip with a clear reason when Azurite does not answer on `127.0.0.1:10000`, and fail instead when `AZURITE_REQUIRED=true`.
 - CI starts Azurite (`mcr.microsoft.com/azure-storage/azurite:3.38.0`, pinned by digest) as a service container, so the integration tests run on every push and pull request.
 - CI workflow (`.github/workflows/ci.yml`): build and tests on every push and pull request to `master`, plus a CI status badge in the README.
 - Publish workflow (`.github/workflows/publish.yml`): on a `vX.Y.Z` tag, checks the tag against the csproj `<Version>`, builds, tests, packs the library and pushes it to nuget.org with NuGet Trusted Publishing (OIDC).

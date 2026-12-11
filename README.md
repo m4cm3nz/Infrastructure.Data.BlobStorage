@@ -86,17 +86,11 @@ Set `ThrowOnDownloadError` to `true` to opt in to the new behavior:
 The key is `ThrowOnDownloadError` in the section you bind to `Settings`
 (here, `services.Configure<Settings>(configuration.GetSection("BlobStorage"))`).
 
-Known defects are tracked in the issues
-[#4](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/issues/4),
-[#6](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/issues/6),
-[#7](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/issues/7) and
-[#8](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/issues/8).
-
 ## Compatibility and versioning
 
 | Package version | Target framework | Status |
 |---|---|---|
-| 10.x | net10.0 | Supported (not published on nuget.org yet) |
+| 10.x | net10.0 | Supported |
 | 8.x | net8.0 | Not supported (.NET 8 support ended on 2026-11-10) |
 | 6.x | net6.0 | Not supported |
 | 2.x | net5.0 | Not supported |
@@ -106,6 +100,12 @@ The major version follows the .NET version (8.x → net8.0, 10.x → net10.0). M
 Semantic Versioning: they never break the public API. Breaking changes only ship in a major version, are listed
 under "Breaking changes" in the [CHANGELOG](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/blob/master/CHANGELOG.md), and come with migration notes. Members are marked
 `[Obsolete]` for at least one minor version before they are removed.
+
+## Upgrading from 8.x
+
+- Version 10.0.0 targets `net10.0`. Move your project to .NET 10 first. The public API is the same as in 8.0.0, so no code change is needed.
+- Optional: set `ThrowOnDownloadError` to `true` to see download failures (see [Download errors](#download-errors)). The default stays the same until v11.0.0.
+- Log changes: a download failure is now logged with EventId 2 `DownloadFailed` (it was EventId 1, the same as upload). The log text is in English. The upload log no longer contains the blob content. If you filter or alert on EventId 1 or on the old Portuguese text, update the rule.
 
 ## Building and testing
 
