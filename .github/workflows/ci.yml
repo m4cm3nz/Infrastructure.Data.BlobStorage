@@ -13,6 +13,14 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
 
+    services:
+      azurite:
+        image: mcr.microsoft.com/azure-storage/azurite:3.38.0@sha256:c26024d62bf4a5b88a40968afd217234c00e1fc9a4790dc6105d1ca7979f6eec
+        ports:
+          - 10000:10000
+          - 10001:10001
+          - 10002:10002
+
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -30,4 +38,6 @@ jobs:
         run: dotnet build -c Release --no-restore
 
       - name: Test
+        env:
+          AZURITE_REQUIRED: 'true'
         run: dotnet test -c Release --no-build --logger "console;verbosity=normal"

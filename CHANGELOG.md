@@ -7,6 +7,8 @@ All notable changes to this project are documented in this file. The format is b
 ## [Unreleased]
 
 ### Added
+- Integration test project `Infrastructure.Data.BlobStorage.IntegrationTests` against Azurite (upload, download, `DownloadContent`, exists, missing blob, automatic container creation). The tests skip with a clear reason when Azurite does not answer on `127.0.0.1:10000`, and fail instead when `AZURITE_REQUIRED=true`. Tests for the bugs in #4 and #8 are skipped with the issue number.
+- CI starts Azurite (`mcr.microsoft.com/azure-storage/azurite:3.38.0`, pinned by digest) as a service container, so the integration tests run on every push and pull request.
 - CI workflow (`.github/workflows/ci.yml`): build and tests on every push and pull request to `master`, plus a CI status badge in the README.
 - Publish workflow (`.github/workflows/publish.yml`): on a `vX.Y.Z` tag, checks the tag against the csproj `<Version>`, builds, tests, packs the library and pushes it to nuget.org with NuGet Trusted Publishing (OIDC).
 - Action lockfile (`.github/workflows/actions.lock`) that pins every action to an exact commit, and the `verify-lockfile` workflow that checks it on every push and pull request to `master`.
@@ -15,6 +17,7 @@ All notable changes to this project are documented in this file. The format is b
 - Package validation (`EnablePackageValidation`) runs on every `dotnet pack`. It has no baseline version yet, because no 10.x version is published.
 
 ### Changed
+- Tests use NUnit 5 (`NUnit` 5.0.0, `NUnit3TestAdapter` 6.4.0, `NUnit.Analyzers` 4.15.0, `Microsoft.NET.Test.Sdk` 18.13.0, `coverlet.collector` 10.1.1) with a new fixture instance per test and parallel execution (`AssemblyConfig.cs`, enforced by `ConventionTests`). The unit test file is now UTF-8 and keeps the accented `Serviço` sample. There is no `global.json`.
 - Documentation follows the shared standard: new README (Installation, Quick start, usage, compatibility and versioning, building and testing), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates, and an updated repository `CLAUDE.md`.
 - Package metadata: `RepositoryType` is `git` (was `c#`), the repository and project URLs have no `.git` suffix, `PackageId` and `Title` are explicit, and the description is new.
 - `NeutralLanguage` is `en` (was `pt-BR`). The library has no resources, so there is no runtime effect.
