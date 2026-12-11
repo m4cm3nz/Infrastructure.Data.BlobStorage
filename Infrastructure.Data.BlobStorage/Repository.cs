@@ -1,4 +1,5 @@
-﻿using Azure.Identity;
+﻿using Azure;
+using Azure.Identity;
 using Azure.Storage.Blobs;
 using Infrastructure.Data.Abstractions;
 using Microsoft.Extensions.Logging;
@@ -19,6 +20,7 @@ namespace Infrastructure.Data.BlobStorage
         private readonly ILogger<BlobStorageRepository> logger;
         private readonly BlobServiceClient blobServiceClient;
         private readonly string container;
+        private readonly bool throwOnDownloadError;
 
         private readonly JsonSerializerOptions _jsonSerializerOptions = new()
         {
@@ -42,6 +44,7 @@ namespace Infrastructure.Data.BlobStorage
                 new BlobServiceClient(options.Value.ConnectionString);
 
             container = options.Value.Container;
+            throwOnDownloadError = options.Value.ThrowOnDownloadError;
         }
         private BlobClient GetBlobClientFrom(string fileName)
         {
@@ -96,9 +99,17 @@ namespace Infrastructure.Data.BlobStorage
                 var response = await blobClient.DownloadContentAsync();
                 return response.Value.Content;
             }
+            catch (Exception ex) when (throwOnDownloadError && IsNotFound(ex))
+            {
+                return null;
+            }
             catch (Exception ex)
             {
                 LogMessages.DownloadFailed(logger, fileName, ex);
+
+                if (throwOnDownloadError)
+                    throw;
+
                 return null;
             }
         }
@@ -111,12 +122,25 @@ namespace Infrastructure.Data.BlobStorage
                 var response = await blobClient.DownloadAsync();
                 return response.Value.Content;
             }
+            catch (Exception ex) when (throwOnDownloadError && IsNotFound(ex))
+            {
+                return null;
+            }
             catch (Exception ex)
             {
                 LogMessages.DownloadFailed(logger, fileName, ex);
+
+                if (throwOnDownloadError)
+                    throw;
+
                 return null;
             }
         }
+
+        // Same rule as BlobClient.Exists: a missing blob or a missing container means "not found".
+        private static bool IsNotFound(Exception ex) =>
+            ex is RequestFailedException { Status: 404 } rfe &&
+            (rfe.ErrorCode == "BlobNotFound" || rfe.ErrorCode == "ContainerNotFound");
 
         public bool Exists(string fileName)
         {
