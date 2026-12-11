@@ -8,7 +8,8 @@ Guide for coding agents working in this repository. It stands alone.
 ## Layout
 
 - `Infrastructure.Data.BlobStorage/`: the library.
-- `Infrastructure.Data.BlobStorage.Tests/`: tests.
+- `Infrastructure.Data.BlobStorage.Tests/`: unit tests.
+- `Infrastructure.Data.BlobStorage.IntegrationTests/`: integration tests against Azurite.
 - `.github/workflows/`: `ci.yml`, `publish.yml`, `verify-lockfile.yml`, `actions.lock`.
 
 ## Commands
@@ -21,8 +22,10 @@ dotnet pack Infrastructure.Data.BlobStorage/Infrastructure.Data.BlobStorage.cspr
 ```
 
 - `dotnet build` does not create a package. `dotnet pack` does, and runs the package validation.
-- Tests that hit Blob Storage need [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite)
-  on `localhost:10000-10002`. No test needs it yet.
+- The integration tests (`Infrastructure.Data.BlobStorage.IntegrationTests`) need [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite)
+  on `127.0.0.1:10000`. They skip when it does not answer; `AZURITE_REQUIRED=true` makes them fail (CI sets it).
+- `eng/check-api-compat.sh` checks the public API against the published 8.0.0 package (temporary: remove it after
+  10.0.0 is published and set `PackageValidationBaselineVersion`).
 
 ## Public API and breaking changes
 
@@ -55,13 +58,14 @@ A single NuGet package (`Infrastructure.Data.BlobStorage`) with one class:
 - `Upload<T>`: a `string` is written as UTF-8 bytes; any other `T` is serialized to JSON (camelCase, indented,
   `UnicodeRanges.All` encoder so accented Portuguese text is not escaped). Upload creates the container if it
   does not exist; `Download`/`DownloadContent`/`Exists` do not.
-- Errors in `Download`/`DownloadContent` are logged and swallowed (return `null`). Logging goes through the
-  `LoggerMessage.Define` helpers in `LogMessages.cs` (messages in Portuguese).
-- `WriteJsonAsync` is `public static` so it can be unit tested. It is the only code covered by the single
-  NUnit test; nothing tests against Blob Storage or Azurite yet.
+- Errors in `Download`/`DownloadContent`: by default they are logged and swallowed (return `null`). With
+  `Settings.ThrowOnDownloadError = true` they return `null` only for a missing blob or container and rethrow
+  everything else (the default changes in v11.0.0, #30). Logging uses the internal `[LoggerMessage]` methods in
+  `Repository.cs` (English; upload failure is EventId 1, download failure is EventId 2). The public `LogMessages`
+  class is `[Obsolete]` and unused.
+- `WriteJsonAsync` is `public static` so it can be unit tested.
 
-## Known defects (milestone `v10.0.0`)
+## Known defects
 
-Remove each line when its issue is closed.
-
-- The test file has a mangled encoding in the Portuguese sample string (`Servi�o`).
+None known for the 10.0.0 release. Open work is in the milestones `v10.1.0` (CancellationToken overloads, more
+tests, nullable annotations) and `v11.0.0` (`ThrowOnDownloadError` default, #30).

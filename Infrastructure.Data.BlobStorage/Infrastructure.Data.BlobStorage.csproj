@@ -4,13 +4,13 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<PackageId>Infrastructure.Data.BlobStorage</PackageId>
 		<Title>Infrastructure.Data.BlobStorage</Title>
-		<PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+		<PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
 		<Authors>Rafael Mac Menz</Authors>
 		<Company>McMenz IT</Company>
 		<Description>Azure Blob Storage repository for .NET 10. Implements IBlobStorage and IDownloadContent from Infrastructure.Data.Abstractions to upload, download and check blobs in one container.</Description>
 		<RepositoryType>git</RepositoryType>
 		<PackageTags>repository blobstorage azure</PackageTags>
-		<PackageReleaseNotes>Migrate to .NET 10 and update dependencies.</PackageReleaseNotes>
+		<PackageReleaseNotes>First net10.0 release. No breaking API change from 8.0.0. See the CHANGELOG for details.</PackageReleaseNotes>
 		<NeutralLanguage>en</NeutralLanguage>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
