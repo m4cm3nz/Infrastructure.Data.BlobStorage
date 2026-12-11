@@ -6,6 +6,9 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+- Package validation now uses 10.0.0 as the baseline (`PackageValidationBaselineVersion`): `dotnet pack` fails when the public API breaks 10.0.0. The temporary CI check against 8.0.0 (`eng/check-api-compat.sh`, `.config/dotnet-tools.json`) is removed (#40).
+
 ## [10.0.0] - 2026-12-11
 
 The first `net10.0` version on nuget.org (the latest there is 8.0.0). It does not break 8.0.0 clients: only the target

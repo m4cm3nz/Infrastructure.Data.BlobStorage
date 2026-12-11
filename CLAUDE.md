@@ -24,8 +24,8 @@ dotnet pack Infrastructure.Data.BlobStorage/Infrastructure.Data.BlobStorage.cspr
 - `dotnet build` does not create a package. `dotnet pack` does, and runs the package validation.
 - The integration tests (`Infrastructure.Data.BlobStorage.IntegrationTests`) need [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite)
   on `127.0.0.1:10000`. They skip when it does not answer; `AZURITE_REQUIRED=true` makes them fail (CI sets it).
-- `eng/check-api-compat.sh` checks the public API against the published 8.0.0 package (temporary: remove it after
-  10.0.0 is published and set `PackageValidationBaselineVersion`).
+- `dotnet pack` validates the public API against `PackageValidationBaselineVersion` (the last published version of
+  this major). Update it after each release.
 
 ## Public API and breaking changes
 
