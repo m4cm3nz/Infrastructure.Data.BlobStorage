@@ -51,6 +51,7 @@ using var stream = await storage.Download("people/ana.json");
 | `ConnectionString` | Storage connection string. Used when `UseDefaultAzureCredential` is `false`. |
 | `UseDefaultAzureCredential` | When `true`, authenticates with `DefaultAzureCredential` instead of the connection string. |
 | `UrlContainer` | Blob service URL. Used when `UseDefaultAzureCredential` is `true`. |
+| `ThrowOnDownloadError` | Controls how `Download` and `DownloadContent` report failures. Default `false`. See [Download errors](#download-errors). |
 
 ### Operations
 
@@ -59,6 +60,31 @@ using var stream = await storage.Download("people/ana.json");
 - `Download(fileName)`: returns the blob content as a `Stream`.
 - `DownloadContent(fileName)`: returns the blob content as `BinaryData`.
 - `Exists(fileName)`: returns `true` when the blob exists.
+
+### Download errors
+
+By default (`ThrowOnDownloadError` is `false`), `Download` and `DownloadContent` log every exception and return `null`.
+A caller cannot tell a missing blob from a storage failure. The default is planned to change in v11.0.0
+([#30](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/issues/30)).
+
+Set `ThrowOnDownloadError` to `true` to opt in to the new behavior:
+
+- The blob or its container does not exist: the method returns `null`. Nothing is logged as an error.
+- Any other failure (for example access denied or storage down): the method logs `DownloadFailed` once and rethrows
+  the original exception.
+
+```json
+{
+  "BlobStorage": {
+    "Container": "my-container",
+    "ConnectionString": "...",
+    "ThrowOnDownloadError": true
+  }
+}
+```
+
+The key is `ThrowOnDownloadError` in the section you bind to `Settings`
+(here, `services.Configure<Settings>(configuration.GetSection("BlobStorage"))`).
 
 Known defects are tracked in the issues
 [#4](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/issues/4),

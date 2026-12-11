@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format is b
 ## [Unreleased]
 
 ### Added
+- `Settings.ThrowOnDownloadError` (default `false`): opt-in setting for `Download` and `DownloadContent`. When `true`, they return `null` only when the blob or its container does not exist, and log `DownloadFailed` once and rethrow the original exception for every other failure. The default is unchanged (log and return `null`); v11.0.0 plans to change it (#30). The integration test for this now runs (#8).
 - CI check of the public API against the published 8.0.0 package (`eng/check-api-compat.sh`, Microsoft ApiCompat tool pinned in `.config/dotnet-tools.json`, package verified by SHA-512). The `build-and-test` job fails on any break. Temporary: remove it after 10.0.0 is published and set `PackageValidationBaselineVersion` to 10.0.0.
 - Integration test project `Infrastructure.Data.BlobStorage.IntegrationTests` against Azurite (upload, download, `DownloadContent`, exists, missing blob, automatic container creation). The tests skip with a clear reason when Azurite does not answer on `127.0.0.1:10000`, and fail instead when `AZURITE_REQUIRED=true`. Tests for the bugs in #4 and #8 are skipped with the issue number.
 - CI starts Azurite (`mcr.microsoft.com/azure-storage/azurite:3.38.0`, pinned by digest) as a service container, so the integration tests run on every push and pull request.
@@ -17,9 +18,6 @@ All notable changes to this project are documented in this file. The format is b
 - The package now contains the XML documentation file (`GenerateDocumentationFile`).
 - Package validation (`EnablePackageValidation`) runs on every `dotnet pack`. It has no baseline version yet, because no 10.x version is published.
 
-### Fixed
-- `Upload<T>` is now `async`. It never returns a `null` task, logs `UploadFailed` once when the upload fails (including failures that happen after the first `await`) and rethrows the original exception. If the content cannot be serialized for the log message, the log uses a placeholder, so the original exception is never hidden (#4).
-
 ### Changed
 - Tests use NUnit 5 (`NUnit` 5.0.0, `NUnit3TestAdapter` 6.4.0, `NUnit.Analyzers` 4.15.0, `Microsoft.NET.Test.Sdk` 18.13.0, `coverlet.collector` 10.1.1) with a new fixture instance per test and parallel execution (`AssemblyConfig.cs`, enforced by `ConventionTests`). The unit test file is now UTF-8 and keeps the accented `Serviço` sample. There is no `global.json`.
 - Documentation follows the shared standard: new README (Installation, Quick start, usage, compatibility and versioning, building and testing), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates, and an updated repository `CLAUDE.md`.
@@ -27,3 +25,6 @@ All notable changes to this project are documented in this file. The format is b
 - `NeutralLanguage` is `en` (was `pt-BR`). The library has no resources, so there is no runtime effect.
 - The package README is packed as `README.md` (was `readme.md`), the same name as the file in the repository.
 - `dotnet build` no longer creates a `.nupkg` (`GeneratePackageOnBuild` removed). Use `dotnet pack`.
+
+### Fixed
+- `Upload<T>` is now `async`. It never returns a `null` task, logs `UploadFailed` once when the upload fails (including failures that happen after the first `await`) and rethrows the original exception. If the content cannot be serialized for the log message, the log uses a placeholder, so the original exception is never hidden (#4).

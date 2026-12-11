@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
+using Azure;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using NUnit.Framework;
@@ -140,13 +143,118 @@ public class BlobStorageRepositoryIntegrationTests
     }
 
     [Test]
-    [Ignore("Bug: see #8 (Download swallows every exception and returns null)")]
     public async Task Download_WhenStorageFails_Throws()
     {
-        // Expected after #8: only a missing blob returns null; other failures throw.
-        var repository = UnreachableRepository();
+        // With the opt-in setting, only a missing blob returns null; other failures throw (#8).
+        var repository = Repository(throwOnDownloadError: true, wrongKey: true);
 
-        await Assert.CatchAsync<Exception>(() => repository.Download("a.txt"));
+        await Assert.CatchAsync<RequestFailedException>(() => repository.Download("a.txt"));
+    }
+
+    [Test]
+    public async Task DownloadContent_WhenStorageFails_Throws()
+    {
+        var repository = Repository(throwOnDownloadError: true, wrongKey: true);
+
+        await Assert.CatchAsync<RequestFailedException>(() => repository.DownloadContent("a.txt"));
+    }
+
+    [Test]
+    public async Task Download_OtherError_Default_ReturnsNullAndLogs()
+    {
+        var logger = new ListLogger();
+        var repository = Repository(throwOnDownloadError: false, wrongKey: true, logger);
+
+        Assert.That(await repository.Download("a.txt"), Is.Null);
+        Assert.That(logger.Errors, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task DownloadContent_OtherError_Default_ReturnsNullAndLogs()
+    {
+        var logger = new ListLogger();
+        var repository = Repository(throwOnDownloadError: false, wrongKey: true, logger);
+
+        Assert.That(await repository.DownloadContent("a.txt"), Is.Null);
+        Assert.That(logger.Errors, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task OptIn_OtherError_IsLoggedOnceAndOriginalExceptionIsThrown()
+    {
+        var logger = new ListLogger();
+        var repository = Repository(throwOnDownloadError: true, wrongKey: true, logger);
+
+        var ex = await Assert.CatchAsync<RequestFailedException>(() => repository.Download("a.txt"));
+        Assert.That(ex!.Status, Is.EqualTo(403));
+        Assert.That(logger.Errors, Has.Count.EqualTo(1));
+        Assert.That(logger.Errors[0], Is.SameAs(ex));
+
+        var ex2 = await Assert.CatchAsync<RequestFailedException>(() => repository.DownloadContent("a.txt"));
+        Assert.That(ex2!.Status, Is.EqualTo(403));
+        Assert.That(logger.Errors, Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public async Task OptIn_MissingBlob_ReturnsNullWithoutLoggingAnError()
+    {
+        var logger = new ListLogger();
+        var repository = Repository(throwOnDownloadError: true, wrongKey: false, logger);
+        await repository.Upload("x", "present.txt");
+
+        Assert.That(await repository.Download("missing.txt"), Is.Null);
+        Assert.That(await repository.DownloadContent("missing.txt"), Is.Null);
+        Assert.That(logger.Errors, Is.Empty);
+    }
+
+    [Test]
+    public async Task OptIn_MissingContainer_ReturnsNullWithoutLoggingAnError()
+    {
+        var logger = new ListLogger();
+        var repository = Repository(throwOnDownloadError: true, wrongKey: false, logger);
+
+        Assert.That(await repository.Download("a.txt"), Is.Null);
+        Assert.That(await repository.DownloadContent("a.txt"), Is.Null);
+        Assert.That(logger.Errors, Is.Empty);
+    }
+
+    [Test]
+    public async Task OptIn_ExistingBlob_StillDownloads()
+    {
+        var repository = Repository(throwOnDownloadError: true, wrongKey: false);
+        await repository.Upload("hello", "h.txt");
+
+        Assert.That((await repository.DownloadContent("h.txt"))?.ToString(), Is.EqualTo("hello"));
+        using var stream = await repository.Download("h.txt");
+        Assert.That(stream, Is.Not.Null);
+    }
+
+    // A wrong account key makes Azurite answer 403 (AuthenticationFailed) at once, so the SDK does not retry.
+    private BlobStorageRepository Repository(bool throwOnDownloadError, bool wrongKey, ListLogger? logger = null) =>
+        new(
+            Options.Create(new Settings
+            {
+                ConnectionString = wrongKey
+                    ? "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=d3Jvbmcta2V5LXdyb25nLWtleS13cm9uZy1rZXk=;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;"
+                    : Azurite.ConnectionString,
+                Container = container,
+                ThrowOnDownloadError = throwOnDownloadError
+            }),
+            logger ?? (ILogger<BlobStorageRepository>)NullLogger<BlobStorageRepository>.Instance);
+
+    private sealed class ListLogger : ILogger<BlobStorageRepository>
+    {
+        public List<Exception?> Errors { get; } = new();
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == LogLevel.Error)
+                lock (Errors) Errors.Add(exception);
+        }
     }
 
     private BlobStorageRepository UnreachableRepository() =>
