@@ -16,7 +16,7 @@ Run from the workspace folder (`dotnet/`), never with a host .NET install:
 ./dev azurite   # Azurite on localhost:10000-10002, for tests that hit Blob Storage
 ```
 
-- `GeneratePackageOnBuild` is on: every build also produces `bin/<Config>/Infrastructure.Data.BlobStorage.<Version>.nupkg`.
+- `dotnet build` does not create a package. Run `dotnet pack` (package validation runs there).
 - No CI, no `publish.yml`, no CHANGELOG or community files yet (#13, #14). Model them on the CosmosDb or ValueObjects repos.
 
 ## Architecture
