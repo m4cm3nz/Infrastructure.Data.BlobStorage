@@ -88,8 +88,14 @@ dotnet build
 dotnet test
 ```
 
-The tests need no external service today. Integration tests against the [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite)
-emulator are planned in [#22](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/issues/22).
+The unit tests (`Infrastructure.Data.BlobStorage.Tests`) need no external service. The integration tests
+(`Infrastructure.Data.BlobStorage.IntegrationTests`) need the [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite)
+emulator on `127.0.0.1:10000`. Without it they skip with a clear reason. Set `AZURITE_REQUIRED=true` to make them fail
+instead (CI does this). Start Azurite with Docker:
+
+```bash
+docker run -d -p 10000-10002:10000-10002 mcr.microsoft.com/azure-storage/azurite azurite --blobHost 0.0.0.0 --skipApiVersionCheck
+```
 
 ## Contributing
 
