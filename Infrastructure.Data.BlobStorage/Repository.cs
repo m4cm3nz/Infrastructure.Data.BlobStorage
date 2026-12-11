@@ -127,19 +127,32 @@ namespace Infrastructure.Data.BlobStorage
                 .GetResult().Value;
         }
 
-        public Task Upload<T>(T content, string fileName)
+        public async Task Upload<T>(T content, string fileName)
         {
             try
             {
-                return ((content is string) ?
+                await ((content is string) ?
                     UploadFromString(content.ToString(), fileName) :
                     UploadFromObject(content, fileName));
             }
             catch (Exception ex)
             {
-                var value = (content is string) ? content.ToString() : JsonSerializer.Serialize(content);
-                LogMessages.UploadFailed(logger, typeof(T).FullName, fileName, value, ex);
-                return null;
+                LogMessages.UploadFailed(logger, typeof(T).FullName, fileName, DescribeContent(content), ex);
+                throw;
+            }
+        }
+
+        // Builds the value for the UploadFailed log. It must never throw: a failure here
+        // (for example a reference cycle) would hide the original exception.
+        private string DescribeContent<T>(T content)
+        {
+            try
+            {
+                return (content is string) ? content.ToString() : JsonSerializer.Serialize(content);
+            }
+            catch (Exception)
+            {
+                return "(content could not be serialized)";
             }
         }
 

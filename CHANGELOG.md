@@ -17,6 +17,9 @@ All notable changes to this project are documented in this file. The format is b
 - The package now contains the XML documentation file (`GenerateDocumentationFile`).
 - Package validation (`EnablePackageValidation`) runs on every `dotnet pack`. It has no baseline version yet, because no 10.x version is published.
 
+### Fixed
+- `Upload<T>` is now `async`. It never returns a `null` task, logs `UploadFailed` once when the upload fails (including failures that happen after the first `await`) and rethrows the original exception. If the content cannot be serialized for the log message, the log uses a placeholder, so the original exception is never hidden (#4).
+
 ### Changed
 - Tests use NUnit 5 (`NUnit` 5.0.0, `NUnit3TestAdapter` 6.4.0, `NUnit.Analyzers` 4.15.0, `Microsoft.NET.Test.Sdk` 18.13.0, `coverlet.collector` 10.1.1) with a new fixture instance per test and parallel execution (`AssemblyConfig.cs`, enforced by `ConventionTests`). The unit test file is now UTF-8 and keeps the accented `Serviço` sample. There is no `global.json`.
 - Documentation follows the shared standard: new README (Installation, Quick start, usage, compatibility and versioning, building and testing), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates, and an updated repository `CLAUDE.md`.
