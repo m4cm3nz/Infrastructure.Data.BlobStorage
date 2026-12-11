@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Azure;
@@ -141,6 +142,37 @@ public class BlobStorageRepositoryIntegrationTests
 
         Assert.That(repository.Exists("present.txt"), Is.True);
         Assert.That(repository.Exists("absent.txt"), Is.False);
+    }
+
+    [Test]
+    public async Task ExistsAsync_IsTrueForUploadedBlobAndFalseForOthers()
+    {
+        var repository = Azurite.CreateRepository(container);
+        await repository.Upload("x", "present.txt");
+
+        Assert.That(await repository.ExistsAsync("present.txt"), Is.True);
+        Assert.That(await repository.ExistsAsync("absent.txt"), Is.False);
+    }
+
+    [Test]
+    public async Task Exists_And_ExistsAsync_MissingContainer_AreFalse()
+    {
+        var repository = Azurite.CreateRepository(container);
+
+        Assert.That(repository.Exists("any.txt"), Is.False);
+        Assert.That(await repository.ExistsAsync("any.txt"), Is.False);
+    }
+
+    [Test]
+    public async Task Upload_ConcurrentToNewContainer_AllSucceed()
+    {
+        var repository = Azurite.CreateRepository(container);
+
+        await Task.WhenAll(Enumerable.Range(0, 10)
+            .Select(i => repository.Upload("content " + i, $"file-{i}.txt")));
+
+        for (var i = 0; i < 10; i++)
+            Assert.That(repository.Exists($"file-{i}.txt"), Is.True);
     }
 
     [Test]
