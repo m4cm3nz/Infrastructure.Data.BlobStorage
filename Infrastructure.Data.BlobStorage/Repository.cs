@@ -65,16 +65,16 @@ namespace Infrastructure.Data.BlobStorage
             return blobContainerClient;
         }
 
-        private Task UploadFromString(string content, string fileName)
+        private async Task UploadFromString(string content, string fileName)
         {
             byte[] byteArray = Encoding.UTF8.GetBytes(content);
-            var stream = new MemoryStream(byteArray);
-            return Upload(stream, fileName);
+            await using var stream = new MemoryStream(byteArray);
+            await Upload(stream, fileName);
         }
 
         private async Task UploadFromObject<T>(T content, string fileName)
         {
-            var memoryStream = new MemoryStream();
+            await using var memoryStream = new MemoryStream();
 
             await WriteJsonAsync(
                 memoryStream,

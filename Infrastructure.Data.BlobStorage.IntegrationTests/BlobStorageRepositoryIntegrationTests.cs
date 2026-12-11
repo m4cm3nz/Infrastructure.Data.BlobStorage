@@ -56,6 +56,34 @@ public class BlobStorageRepositoryIntegrationTests
     }
 
     [Test]
+    public async Task Upload_String_StoresExactUtf8BytesWithoutBom()
+    {
+        var repository = Azurite.CreateRepository(container);
+
+        await repository.Upload("Serviço remoto", "bytes.txt");
+
+        var content = await repository.DownloadContent("bytes.txt");
+        var expected = new byte[]
+        {
+            0x53, 0x65, 0x72, 0x76, 0x69, 0xC3, 0xA7, 0x6F, 0x20, 0x72, 0x65, 0x6D, 0x6F, 0x74, 0x6F
+        };
+        Assert.That(content.ToArray(), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public async Task Upload_Object_StoresExactJsonBytes()
+    {
+        var repository = Azurite.CreateRepository(container);
+
+        await repository.Upload(new Item { Name = "Serviço", Quantity = 3 }, "bytes.json");
+
+        var content = await repository.DownloadContent("bytes.json");
+        // Indented, camelCase, no BOM, non-ASCII written as UTF-8 (not escaped), no trailing newline.
+        var expected = Encoding.UTF8.GetBytes("{\n  \"name\": \"Serviço\",\n  \"quantity\": 3\n}");
+        Assert.That(content.ToArray(), Is.EqualTo(expected));
+    }
+
+    [Test]
     public async Task Upload_Object_StoresCamelCaseJson()
     {
         var repository = Azurite.CreateRepository(container);

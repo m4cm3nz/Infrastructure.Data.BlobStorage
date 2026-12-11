@@ -28,3 +28,4 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Fixed
 - `Upload<T>` is now `async`. It never returns a `null` task, logs `UploadFailed` once when the upload fails (including failures that happen after the first `await`) and rethrows the original exception. If the content cannot be serialized for the log message, the log uses a placeholder, so the original exception is never hidden (#4).
+- The `MemoryStream`s of the upload path are now disposed after the upload finishes. The uploaded bytes do not change (UTF-8 without BOM for strings, the same indented camelCase JSON for objects), and new integration tests compare the raw bytes (#6).
