@@ -1,11 +1,9 @@
 using System;
 using System.Net.Sockets;
-using System.Threading.Tasks;
 using Azure.Storage.Blobs;
-using Infrastructure.Data.BlobStorage;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using Xunit;
+using NUnit.Framework;
 
 namespace Infrastructure.Data.BlobStorage.IntegrationTests;
 
@@ -13,7 +11,7 @@ namespace Infrastructure.Data.BlobStorage.IntegrationTests;
 /// Checks once whether Azurite answers. Tests call <see cref="RequireAzurite"/> to skip fast
 /// (or to fail, when AZURITE_REQUIRED=true, so CI never skips silently).
 /// </summary>
-public sealed class AzuriteFixture : IAsyncLifetime
+public static class Azurite
 {
     public const string ConnectionString = "UseDevelopmentStorage=true";
 
@@ -26,26 +24,24 @@ public sealed class AzuriteFixture : IAsyncLifetime
     private static bool Required =>
         string.Equals(Environment.GetEnvironmentVariable("AZURITE_REQUIRED"), "true", StringComparison.OrdinalIgnoreCase);
 
-    public bool Available { get; private set; }
+    private static readonly Lazy<bool> available = new(Probe);
 
-    public async ValueTask InitializeAsync()
+    public static bool Available => available.Value;
+
+    private static bool Probe()
     {
         try
         {
             using var client = new TcpClient();
-            using var timeout = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(2));
-            await client.ConnectAsync(Host, Port, timeout.Token);
-            Available = true;
+            return client.ConnectAsync(Host, Port).Wait(TimeSpan.FromSeconds(2)) && client.Connected;
         }
-        catch (Exception ex) when (ex is SocketException or OperationCanceledException)
+        catch (Exception ex) when (ex is SocketException or AggregateException)
         {
-            Available = false;
+            return false;
         }
     }
 
-    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
-
-    public void RequireAzurite()
+    public static void RequireAzurite()
     {
         if (Available)
             return;
@@ -55,12 +51,12 @@ public sealed class AzuriteFixture : IAsyncLifetime
         if (Required)
             Assert.Fail("AZURITE_REQUIRED=true, but " + reason);
 
-        Assert.Skip(reason);
+        Assert.Ignore(reason);
     }
 
-    public BlobServiceClient CreateServiceClient() => new(ConnectionString);
+    public static BlobServiceClient CreateServiceClient() => new(ConnectionString);
 
-    public BlobStorageRepository CreateRepository(string container) =>
+    public static BlobStorageRepository CreateRepository(string container) =>
         new(
             Options.Create(new Settings { ConnectionString = ConnectionString, Container = container }),
             NullLogger<BlobStorageRepository>.Instance);

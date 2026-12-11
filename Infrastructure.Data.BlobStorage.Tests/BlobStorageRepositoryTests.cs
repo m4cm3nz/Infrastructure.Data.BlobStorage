@@ -3,7 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
 using System.Threading.Tasks;
-using Xunit;
+using NUnit.Framework;
 
 namespace Infrastructure.Data.BlobStorage.Tests;
 
@@ -21,7 +21,7 @@ public class BlobStorageRepositoryTests
         WriteIndented = true
     };
 
-    [Fact]
+    [Test]
     public async Task WriteJsonAsync_RoundTripsAccentedText()
     {
         var fake = new Fake
@@ -31,47 +31,47 @@ public class BlobStorageRepositoryTests
 
         using var stream = new MemoryStream();
 
-        await BlobStorageRepository.WriteJsonAsync(stream, fake, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        await BlobStorageRepository.WriteJsonAsync(stream, fake, JsonOptions);
 
         using var reader = new StreamReader(stream);
-        var json = await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
+        var json = await reader.ReadToEndAsync();
 
-        Assert.Contains("Serviço", json);
-        Assert.Contains("\"message\"", json);
+        Assert.That(json, Does.Contain("Serviço"));
+        Assert.That(json, Does.Contain("\"message\""));
 
         var roundTrip = JsonSerializer.Deserialize<Fake>(json, JsonOptions);
 
-        Assert.NotNull(roundTrip);
-        Assert.Equal(fake.Message, roundTrip.Message);
+        Assert.That(roundTrip, Is.Not.Null);
+        Assert.That(roundTrip!.Message, Is.EqualTo(fake.Message));
     }
 
-    [Fact]
+    [Test]
     public async Task WriteJsonAsync_ResetsStreamPositionByDefault()
     {
         using var stream = new MemoryStream();
 
-        await BlobStorageRepository.WriteJsonAsync(stream, new Fake { Message = "a" }, JsonOptions, cancellationToken: TestContext.Current.CancellationToken);
+        await BlobStorageRepository.WriteJsonAsync(stream, new Fake { Message = "a" }, JsonOptions);
 
-        Assert.Equal(0, stream.Position);
+        Assert.That(stream.Position, Is.EqualTo(0));
     }
 
-    [Fact]
+    [Test]
     public async Task WriteJsonAsync_KeepsStreamPositionWhenResetIsOff()
     {
         using var stream = new MemoryStream();
 
         await BlobStorageRepository.WriteJsonAsync(
-            stream, new Fake { Message = "a" }, JsonOptions, resetStream: false, cancellationToken: TestContext.Current.CancellationToken);
+            stream, new Fake { Message = "a" }, JsonOptions, resetStream: false);
 
-        Assert.True(stream.Position > 0);
+        Assert.That(stream.Position, Is.GreaterThan(0));
     }
 
-    [Fact]
+    [Test]
     public async Task WriteJsonAsync_ThrowsWhenStreamIsNotWritable()
     {
         using var stream = new MemoryStream(new byte[1], writable: false);
 
         await Assert.ThrowsAsync<System.NotSupportedException>(() =>
-            BlobStorageRepository.WriteJsonAsync(stream, new Fake(), JsonOptions, cancellationToken: TestContext.Current.CancellationToken));
+            BlobStorageRepository.WriteJsonAsync(stream, new Fake(), JsonOptions));
     }
 }

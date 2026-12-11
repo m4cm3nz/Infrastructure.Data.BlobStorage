@@ -17,7 +17,7 @@ All notable changes to this project are documented in this file. The format is b
 - Package validation (`EnablePackageValidation`) runs on every `dotnet pack`. It has no baseline version yet, because no 10.x version is published.
 
 ### Changed
-- Tests moved from NUnit to xunit.v3 (`xunit.v3` 4.0.4, `xunit.runner.visualstudio` 4.0.2, `Microsoft.NET.Test.Sdk` 18.13.0, `coverlet.collector` 10.1.1). A new `global.json` selects the Microsoft.Testing.Platform runner that `dotnet test` needs on the .NET 10 SDK. The unit test file is now UTF-8 and keeps the accented `Serviço` sample.
+- Tests use NUnit 5 (`NUnit` 5.0.0, `NUnit3TestAdapter` 6.4.0, `NUnit.Analyzers` 4.15.0, `Microsoft.NET.Test.Sdk` 18.13.0, `coverlet.collector` 10.1.1) with a new fixture instance per test and parallel execution (`AssemblyConfig.cs`, enforced by `ConventionTests`). The unit test file is now UTF-8 and keeps the accented `Serviço` sample. There is no `global.json`.
 - Documentation follows the shared standard: new README (Installation, Quick start, usage, compatibility and versioning, building and testing), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates, and an updated repository `CLAUDE.md`.
 - Package metadata: `RepositoryType` is `git` (was `c#`), the repository and project URLs have no `.git` suffix, `PackageId` and `Title` are explicit, and the description is new.
 - `NeutralLanguage` is `en` (was `pt-BR`). The library has no resources, so there is no runtime effect.
