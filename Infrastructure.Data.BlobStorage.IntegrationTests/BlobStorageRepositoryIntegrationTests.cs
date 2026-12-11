@@ -131,10 +131,9 @@ public class BlobStorageRepositoryIntegrationTests
     }
 
     [Test]
-    [Ignore("Bug: see #4 (Upload<T> returns a null Task and misses async exceptions)")]
     public async Task Upload_WhenStorageFails_ReturnsFaultedTask()
     {
-        // Expected after #4: a storage failure surfaces through the returned Task.
+        // A storage failure surfaces through the returned Task.
         var repository = UnreachableRepository();
 
         await Assert.CatchAsync<Exception>(() => repository.Upload("x", "a.txt"));
@@ -154,7 +153,7 @@ public class BlobStorageRepositoryIntegrationTests
         new(
             Options.Create(new Settings
             {
-                ConnectionString = "UseDevelopmentStorage=true;BlobEndpoint=http://127.0.0.1:1/devstoreaccount1;",
+                ConnectionString = "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://127.0.0.1:1/devstoreaccount1;",
                 Container = container
             }),
             NullLogger<BlobStorageRepository>.Instance);
