@@ -105,7 +105,7 @@ namespace Infrastructure.Data.BlobStorage
             }
             catch (Exception ex)
             {
-                LogMessages.DownloadFailed(logger, fileName, ex);
+                BlobStorageLog.DownloadFailed(logger, ex, fileName);
 
                 if (throwOnDownloadError)
                     throw;
@@ -128,7 +128,7 @@ namespace Infrastructure.Data.BlobStorage
             }
             catch (Exception ex)
             {
-                LogMessages.DownloadFailed(logger, fileName, ex);
+                BlobStorageLog.DownloadFailed(logger, ex, fileName);
 
                 if (throwOnDownloadError)
                     throw;
@@ -161,22 +161,8 @@ namespace Infrastructure.Data.BlobStorage
             }
             catch (Exception ex)
             {
-                LogMessages.UploadFailed(logger, typeof(T).FullName, fileName, DescribeContent(content), ex);
+                BlobStorageLog.UploadFailed(logger, ex, typeof(T).FullName, fileName);
                 throw;
-            }
-        }
-
-        // Builds the value for the UploadFailed log. It must never throw: a failure here
-        // (for example a reference cycle) would hide the original exception.
-        private string DescribeContent<T>(T content)
-        {
-            try
-            {
-                return (content is string) ? content.ToString() : JsonSerializer.Serialize(content);
-            }
-            catch (Exception)
-            {
-                return "(content could not be serialized)";
             }
         }
 
