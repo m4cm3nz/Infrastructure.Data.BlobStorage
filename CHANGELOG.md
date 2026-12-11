@@ -1,9 +1,8 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+All notable changes to this project are documented in this file. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
@@ -16,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Package validation (`EnablePackageValidation`) runs on every `dotnet pack`. It has no baseline version yet, because no 10.x version is published.
 
 ### Changed
+- Documentation follows the shared standard: new README (Installation, Quick start, usage, compatibility and versioning, building and testing), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates, and an updated repository `CLAUDE.md`.
 - Package metadata: `RepositoryType` is `git` (was `c#`), the repository and project URLs have no `.git` suffix, `PackageId` and `Title` are explicit, and the description is new.
 - `NeutralLanguage` is `en` (was `pt-BR`). The library has no resources, so there is no runtime effect.
 - The package README is packed as `README.md` (was `readme.md`), the same name as the file in the repository.

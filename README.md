@@ -1,5 +1,100 @@
 # Infrastructure.Data.BlobStorage
 
-[![CI](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/actions/workflows/ci.yml/badge.svg)](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/actions/workflows/ci.yml)
+[![CI](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/actions/workflows/ci.yml/badge.svg)](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/actions/workflows/ci.yml) [![NuGet](https://img.shields.io/nuget/v/Infrastructure.Data.BlobStorage)](https://www.nuget.org/packages/Infrastructure.Data.BlobStorage) [![NuGet downloads](https://img.shields.io/nuget/dt/Infrastructure.Data.BlobStorage)](https://www.nuget.org/packages/Infrastructure.Data.BlobStorage) [![License](https://img.shields.io/github/license/m4cm3nz/Infrastructure.Data.BlobStorage)](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/blob/master/LICENSE)
 
-.Net 8.0 Blob Storage Repository based on Microsoft sample
+Azure Blob Storage implementation of the `IBlobStorage` and `IDownloadContent` interfaces from
+[Infrastructure.Data.Abstractions](https://www.nuget.org/packages/Infrastructure.Data.Abstractions).
+It uploads strings or JSON-serialized objects to one container and downloads them again. It targets `net10.0`.
+
+## Installation
+
+```bash
+dotnet add package Infrastructure.Data.BlobStorage
+```
+
+## Quick start
+
+Register the settings and the repository:
+
+```csharp
+using Infrastructure.Data.Abstractions;
+using Infrastructure.Data.BlobStorage;
+
+services.Configure<Settings>(configuration.GetSection("BlobStorage"));
+services.AddSingleton<IBlobStorage, BlobStorageRepository>();
+```
+
+```json
+{
+  "BlobStorage": {
+    "ConnectionString": "UseDevelopmentStorage=true",
+    "Container": "documents"
+  }
+}
+```
+
+Upload and download:
+
+```csharp
+await storage.Upload(new { Name = "Ana" }, "people/ana.json");
+
+using var stream = await storage.Download("people/ana.json");
+```
+
+## Usage
+
+### Settings
+
+| Property | Description |
+|---|---|
+| `Container` | Name of the container used for every operation. |
+| `ConnectionString` | Storage connection string. Used when `UseDefaultAzureCredential` is `false`. |
+| `UseDefaultAzureCredential` | When `true`, authenticates with `DefaultAzureCredential` instead of the connection string. |
+| `UrlContainer` | Blob service URL. Used when `UseDefaultAzureCredential` is `true`. |
+
+### Operations
+
+- `Upload<T>(content, fileName)`: a `string` is written as UTF-8 text. Any other type is written as indented camelCase JSON
+  (non-ASCII characters are not escaped). An existing blob is overwritten. The container is created when it does not exist.
+- `Download(fileName)`: returns the blob content as a `Stream`.
+- `DownloadContent(fileName)`: returns the blob content as `BinaryData`.
+- `Exists(fileName)`: returns `true` when the blob exists.
+
+Known defects are tracked in the issues
+[#4](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/issues/4),
+[#6](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/issues/6),
+[#7](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/issues/7) and
+[#8](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/issues/8).
+
+## Compatibility and versioning
+
+| Package version | Target framework | Status |
+|---|---|---|
+| 10.x | net10.0 | Supported (not published on nuget.org yet) |
+| 8.x | net8.0 | Not supported (.NET 8 support ended on 2026-11-10) |
+| 6.x | net6.0 | Not supported |
+| 2.x | net5.0 | Not supported |
+| 1.x | netcoreapp3.1 | Not supported |
+
+The major version follows the .NET version (8.x → net8.0, 10.x → net10.0). Minor and patch versions follow
+Semantic Versioning: they never break the public API. Breaking changes only ship in a major version, are listed
+under "Breaking changes" in the [CHANGELOG](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/blob/master/CHANGELOG.md), and come with migration notes. Members are marked
+`[Obsolete]` for at least one minor version before they are removed.
+
+## Building and testing
+
+```bash
+dotnet build
+dotnet test
+```
+
+The tests need no external service today. Integration tests against the [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite)
+emulator are planned in [#22](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/issues/22).
+
+## Contributing
+
+See [CONTRIBUTING.md](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/blob/master/CONTRIBUTING.md).
+
+## License
+
+MIT. See [LICENSE](https://github.com/m4cm3nz/Infrastructure.Data.BlobStorage/blob/master/LICENSE).

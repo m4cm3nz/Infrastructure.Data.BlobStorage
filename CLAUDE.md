@@ -1,23 +1,45 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guide for coding agents working in this repository. It stands alone.
 
-Workspace-level setup (Docker dev container, commit/PR conventions, modernization plan) lives in
-`../CLAUDE.md`. This file covers only what is specific to this repo.
+`Infrastructure.Data.BlobStorage` is a NuGet package (`net10.0`): an Azure Blob Storage implementation of the
+`IBlobStorage` and `IDownloadContent` interfaces from `Infrastructure.Data.Abstractions`.
+
+## Layout
+
+- `Infrastructure.Data.BlobStorage/`: the library.
+- `Infrastructure.Data.BlobStorage.Tests/`: tests.
+- `.github/workflows/`: `ci.yml`, `publish.yml`, `verify-lockfile.yml`, `actions.lock`.
 
 ## Commands
 
-Run from the workspace folder (`dotnet/`), never with a host .NET install:
-
 ```bash
-./dev build Infrastructure.Data.BlobStorage
-./dev test  Infrastructure.Data.BlobStorage
-./dev exec "dotnet test Infrastructure.Data.BlobStorage/Infrastructure.Data.BlobStorage.sln --filter FullyQualifiedName~WriteJsonAsyncTest"
-./dev azurite   # Azurite on localhost:10000-10002, for tests that hit Blob Storage
+dotnet build
+dotnet test
+dotnet test --filter FullyQualifiedName~WriteJsonAsyncTest
+dotnet pack Infrastructure.Data.BlobStorage/Infrastructure.Data.BlobStorage.csproj -c Release -o ./nupkg
 ```
 
-- `dotnet build` does not create a package. Run `dotnet pack` (package validation runs there).
-- No CI, no `publish.yml`, no CHANGELOG or community files yet (#13, #14). Model them on the CosmosDb or ValueObjects repos.
+- `dotnet build` does not create a package. `dotnet pack` does, and runs the package validation.
+- Tests that hit Blob Storage need [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite)
+  on `localhost:10000-10002`. No test needs it yet.
+
+## Public API and breaking changes
+
+The major version follows the .NET version (8.x → net8.0, 10.x → net10.0). Minor and patch versions follow
+Semantic Versioning: they never break the public API. Breaking changes only ship in a major version, are listed
+under "Breaking changes" in the CHANGELOG, and come with migration notes. Members are marked `[Obsolete]` for at
+least one minor version before they are removed.
+
+## Conventions
+
+- Conventional Commits. Put the issue number in the PR title. One change per PR. Branch from `master`, merge with a merge commit.
+- Update `CHANGELOG.md` under `[Unreleased]` in the same PR (Keep a Changelog headings only).
+- Everything is in English: code, comments, commits, PRs, docs.
+- Use absolute links in `README.md` (it is the NuGet package README).
+- After any change to `uses:` in `.github/workflows`, regenerate `actions.lock` with `gh actions-lock` and run
+  `gh actions-lock --verify`.
+- A tag `vX.Y.Z` must match `<Version>` in the csproj. It runs `publish.yml` (NuGet Trusted Publishing).
 
 ## Architecture
 
@@ -25,7 +47,7 @@ A single NuGet package (`Infrastructure.Data.BlobStorage`) with one class:
 
 - `BlobStorageRepository` (`Repository.cs`) implements `IBlobStorage` and `IDownloadContent`. Both interfaces
   come from the **`Infrastructure.Data.Abstractions` NuGet package**, not from source. Changing a method
-  signature means changing that package first (sibling repo `../Infrastructure.Data.Abstractions`).
+  signature means changing that package first (repo `m4cm3nz/Infrastructure.Data.Abstractions`).
 - Configuration is `IOptions<Settings>` (`Settings.cs`). Two auth modes:
   - `UseDefaultAzureCredential = true` → `BlobServiceClient(new Uri(UrlContainer), new DefaultAzureCredential())`.
   - otherwise → `BlobServiceClient(ConnectionString)`.
