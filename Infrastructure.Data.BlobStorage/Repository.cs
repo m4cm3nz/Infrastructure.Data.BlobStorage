@@ -57,10 +57,8 @@ namespace Infrastructure.Data.BlobStorage
             var blobContainerClient = blobServiceClient
                 .GetBlobContainerClient(containerName);
 
-            if (!blobContainerClient.Exists())
-
-                blobContainerClient = await blobServiceClient.CreateBlobContainerAsync(
-                   containerName);
+            // Atomic on the service: concurrent callers do not fail with ContainerAlreadyExists.
+            await blobContainerClient.CreateIfNotExistsAsync();
 
             return blobContainerClient;
         }
@@ -146,9 +144,14 @@ namespace Infrastructure.Data.BlobStorage
         {
             var blobClient = GetBlobClientFrom(fileName);
 
-            return blobClient.ExistsAsync()
-                .GetAwaiter()
-                .GetResult().Value;
+            return blobClient.Exists().Value;
+        }
+
+        public async Task<bool> ExistsAsync(string fileName, CancellationToken cancellationToken = default)
+        {
+            var blobClient = GetBlobClientFrom(fileName);
+
+            return (await blobClient.ExistsAsync(cancellationToken)).Value;
         }
 
         public async Task Upload<T>(T content, string fileName)
