@@ -65,5 +65,4 @@ A single NuGet package (`Infrastructure.Data.BlobStorage`) with one class:
 Remove each line when its issue is closed.
 
 - #5: `Exists` blocks on `ExistsAsync()` (sync-over-async); `CreateContainerIfNotExistsAsync` calls sync `Exists()`.
-- #7: Both `LogMessages` events use `EventId(1, "Upload Error")`; the download one is mislabeled.
 - The test file has a mangled encoding in the Portuguese sample string (`Servi�o`).

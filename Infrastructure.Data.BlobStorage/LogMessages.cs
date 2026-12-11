@@ -27,16 +27,19 @@ namespace Infrastructure.Data.BlobStorage
                 "Não foi possível fazer o download do arquivo {fileName}");
         }
 
+        [Obsolete("The package no longer uses this method. It logs with its own internal messages.")]
         public static void UploadFailed(this ILogger logger, string typeName, string fileName, string content, Exception ex)
         {
             uploadFailed(logger, typeName, fileName, content, ex);
         }
 
+        [Obsolete("The package no longer uses this method. It logs with its own internal messages.")]
         public static void DownloadFailed(this ILogger logger, string fileName, Exception ex)
         {
             dowloadFailed(logger, fileName, ex);
         }
 
+        [Obsolete("The package no longer uses this method. It logs with its own internal messages.")]
         public static void LogRoutePerformance(this ILogger logger, string pageName, string method, long elapsedMilliseconds)
         {
             routePerformance(logger, pageName, method, elapsedMilliseconds, null);

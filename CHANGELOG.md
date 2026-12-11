@@ -26,6 +26,11 @@ All notable changes to this project are documented in this file. The format is b
 - The package README is packed as `README.md` (was `readme.md`), the same name as the file in the repository.
 - `dotnet build` no longer creates a `.nupkg` (`GeneratePackageOnBuild` removed). Use `dotnet pack`.
 
+- Log output of `BlobStorageRepository` (#7). Failures are now logged by internal `[LoggerMessage]` methods, still at level `Error`: upload failure is EventId 1 `UploadFailed`, download failure is EventId 2 `DownloadFailed` (it was EventId 1 `Upload Error`, the same as upload). The text is in English (it was Portuguese). The upload log no longer contains the blob content, only the type name and the file name. If you filter or alert on EventId 1 or on the Portuguese text, update the rule: use EventId 2 for download failures and match the new English text.
+
+### Deprecated
+- `LogMessages` (public static class): its methods are marked `[Obsolete]` because the package no longer uses them. They keep the same signatures and behavior (same Portuguese text and EventIds). No removal is planned (#7).
+
 ### Fixed
 - `Upload<T>` is now `async`. It never returns a `null` task, logs `UploadFailed` once when the upload fails (including failures that happen after the first `await`) and rethrows the original exception. If the content cannot be serialized for the log message, the log uses a placeholder, so the original exception is never hidden (#4).
 - The `MemoryStream`s of the upload path are now disposed after the upload finishes. The uploaded bytes do not change (UTF-8 without BOM for strings, the same indented camelCase JSON for objects), and new integration tests compare the raw bytes (#6).
